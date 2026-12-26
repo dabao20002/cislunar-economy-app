@@ -1,0 +1,87 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build Android Release APK
+        working-directory: android-app
+        run: gradle assembleRelease --no-daemon
+
+      - name: Sign & verify Release APK (V1+V2+V3)
+        run: |
+          mkdir -p out
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          echo "Using build-tools: $BUILD_TOOLS_DIR"
+
+          keytool -genkeypair -v \
+            -keystore out/release.jks \
+            -alias cislunar \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass cislunar2026 \
+            -keypass cislunar2026 \
+            -dname "CN=CislunarEconomyHUD, OU=Mobile, O=dabao20002, L=Taipei, ST=Taiwan, C=TW"
+
+          "$BUILD_TOOLS_DIR/zipalign" -v -p 4 \
+            android-app/app/build/outputs/apk/release/app-release-unsigned.apk \
+            out/aligned.apk
+
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks out/release.jks \
+            --ks-key-alias cislunar \
+            --ks-pass pass:cislunar2026 \
+            --key-pass pass:cislunar2026 \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out out/cislunar-economy-app.apk \
+            out/aligned.apk
+
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose out/cislunar-economy-app.apk
+          "$BUILD_TOOLS_DIR/aapt2" dump badging out/cislunar-economy-app.apk
+          ls -lh out/cislunar-economy-app.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cislunar-economy-app-apk
+          path: out/cislunar-economy-app.apk
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view apk-latest >/dev/null 2>&1; then
+            gh release upload apk-latest out/cislunar-economy-app.apk --clobber
+          else
+            gh release create apk-latest out/cislunar-economy-app.apk \
+              --title "CISLUNAR RAIL 地月經濟 20 年動態 HUD Android APK (最新版)" \
+              --notes "直接下載安裝 cislunar-economy-app.apk（v1.0.0 V1+V2+V3 正式簽章版，含專屬桌面 Icon），即可於 Android 手機全螢幕體驗 https://dabao20002.github.io/cislunar-economy-app/ （支援直向/橫向切換與三階段地月經濟動態開關）。"
+          fi

@@ -1,0 +1,31 @@
+{
+  "name": "CISLUNAR RAIL 地月經濟 20 年動態 HUD",
+  "short_name": "Cislunar Rail",
+  "description": "未來20年地月星際經濟發展三階段動態視覺化 HUD App（階段1基礎展示、階段2月球本地生產啟動、階段3軌道重工業）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#040812",
+  "theme_color": "#071021",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
