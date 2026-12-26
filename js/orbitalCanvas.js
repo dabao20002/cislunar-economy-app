@@ -182,14 +182,14 @@ export class OrbitalCanvasEngine {
       this.drawGravityWell(ctx, moon, false, t);
     }
 
-    // 5. Concentric Earth Orbital Shells (LEO / MEO / GEO)
+    // 5. Concentric Earth Orbital Shells (LEO innermost < MEO middle < GEO outermost)
     if (activePhases[1] || activePhases[2] || activePhases[3]) {
       const dLeo = Math.hypot(leo.x - earth.x, leo.y - earth.y);
       const dMeo = Math.hypot(meo.x - earth.x, meo.y - earth.y);
       const dGeo = Math.hypot(geo.x - earth.x, geo.y - earth.y);
-      this.drawOrbitArc(ctx, earth, dLeo, 'rgba(56, 189, 248, 0.30)', [4, 4]);
-      this.drawOrbitArc(ctx, earth, dMeo, 'rgba(96, 165, 250, 0.22)', [3, 6]);
-      this.drawOrbitArc(ctx, earth, dGeo, 'rgba(56, 189, 248, 0.28)', [6, 4]);
+      this.drawOrbitArc(ctx, earth, dLeo, 'rgba(56, 189, 248, 0.44)', [4, 4]);
+      this.drawOrbitArc(ctx, earth, dMeo, 'rgba(96, 165, 250, 0.36)', [3, 5]);
+      this.drawOrbitArc(ctx, earth, dGeo, 'rgba(56, 189, 248, 0.42)', [6, 4]);
     }
 
     // 6. NRHO Elliptical Halo Orbit & Uninterrupted Comms Cone (Phase 2 & 3)
@@ -585,7 +585,7 @@ export class OrbitalCanvasEngine {
         ]
       : [
           { x: this.width * 0.16, y: 74, label: '火星', lx: this.width * 0.16, ly: 62 },
-          { x: deep.x, y: deep.y + 18, label: '小行星帶', lx: deep.x, ly: deep.y + 4 },
+          { x: this.width * 0.84, y: 60, label: '小行星帶', lx: this.width * 0.72, ly: 50 },
           { x: this.width * 0.88, y: 126, label: '戴森雲', lx: this.width * 0.88, ly: 114 }
         ];
 

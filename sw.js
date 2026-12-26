@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cislunar-rail-v1';
+const CACHE_NAME = 'cislunar-rail-v2';
 
 const ASSETS_TO_CACHE = [
   './',
